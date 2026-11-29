@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mochi-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-15",
+  // agents/mcp/server uses AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [
+    {
+      // OAuth clients, grants and tokens. Create the namespace with
+      //   npx wrangler kv namespace create OAUTH_KV
+      // and paste the printed id here.
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_OAUTH_KV_NAMESPACE_ID"
+    }
+  ],
+  "observability": { "enabled": true }
+  // Secrets (not in this file): MOCHI_API_KEY, AUTH_PASSWORD.
+  //   npx wrangler secret put MOCHI_API_KEY
+  //   npx wrangler secret put AUTH_PASSWORD
+  // For local dev, put them in .dev.vars (see .dev.vars.example).
+}

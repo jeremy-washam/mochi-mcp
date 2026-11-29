@@ -1,0 +1,3 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
+MOCHI_API_KEY=your-mochi-pro-api-key
+AUTH_PASSWORD=choose-a-long-password
