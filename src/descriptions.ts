@@ -28,13 +28,13 @@ export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each c
   - a mnemonic
   - related facts and connections
 - Include an extra only when it is real and relevant; never invent etymology, mnemonics, or equations to fill space.
-- When the answer compares two or more things, use a short bullet list.
+- When the answer compares two or more things, use a short bullet list or a table.
 - Keep each addition to a line or two.
 - Vocab: front is the word; back gives the meaning, part of speech, an example sentence, and etymology.
 - If the card comes from an article or link, end the back with the source link.
 
-**Formatting.** \`front\` and \`back\` are Mochi Markdown. Supported: \`**bold**\`, \`_italic_\`, \`==highlight==\`, \`~~strike~~\`, lists, \`>\` quotes, \`\` \`code\` \`\`, fenced code with a language, \`[text](url)\`, footnotes.
-**Math is KaTeX, not LaTeX.** Inline: \`$E = mc^2$\`. Display: \`$$\` on its own line, the formula, \`$$\` on its own line. Never use \`\\(...\\)\` or \`\\[...\\]\`. Use \`aligned\`, \`cases\` or \`pmatrix\` inside \`$$\`, never \`align\` or \`equation\`. Write money as "USD 5", not "$5".
+**Formatting.** \`front\` and \`back\` are Mochi Markdown. Supported: \`**bold**\`, \`_italic_\`, \`==highlight==\`, \`~~strike~~\`, lists, \`>\` quotes, \`\` \`code\` \`\`, fenced code with a language, tables, \`[text](url)\`, footnotes.
+**Math is KaTeX, not LaTeX.** Inline: \`$E = mc^2$\`. Display: \`$$\` on its own line, the formula, \`$$\` on its own line. Never use \`\\(...\\)\` or \`\\[...\\]\`. Use \`aligned\`, \`cases\` or \`pmatrix\` inside \`$$\`, never \`align\` or \`equation\`. Write a literal dollar sign as \`\\$\` (e.g. \`\\$5\`), never a bare \`$\`.
 **Never** put a line containing only \`---\` inside a side, because it splits the card. Use \`----\` for a divider.
 **Cloze:** \`{{1::Paris}} is the capital of {{2::France}}\` makes one review per number.
 Avoid raw HTML, because Markdown inside HTML tags doesn't display.`;
