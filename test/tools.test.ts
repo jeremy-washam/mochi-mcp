@@ -94,7 +94,7 @@ describe("tools", () => {
     const res = await handler.fetch(rpcRequest("http://localhost/mcp", { jsonrpc: "2.0", id: 99, method: "tools/list" }));
     const tools = (await rpcResult(res)).result.tools;
     expect(tools.map((t: any) => t.name).sort()).toEqual(
-      ["create_cards", "create_deck", "delete_card", "get_card", "list_decks", "search_cards", "update_card", "update_deck"],
+      ["create_cards", "create_deck", "delete_card", "delete_deck", "get_card", "list_decks", "search_cards", "update_card", "update_deck"],
     );
     const byName = Object.fromEntries(tools.map((t: any) => [t.name, t]));
     expect(byName.list_decks.annotations.readOnlyHint).toBe(true);
@@ -109,6 +109,22 @@ describe("tools", () => {
     expect(text).toContain("Spanish (id: d1)");
     expect(text).toContain("Verbs (id: d3, parent_id: d1)");
     expect(text).not.toContain("Old");
+  });
+
+  it("delete_deck needs confirm and refuses non-empty decks", async () => {
+    expect((await call("delete_deck", { deck_id: "d2", confirm: false })).text).toMatch(/Not deleted/);
+    const withCards = await call("delete_deck", { deck_id: "d2", confirm: true });
+    expect(withCards.text).toMatch(/still has 1 card/);
+    const withSub = await call("delete_deck", { deck_id: "d1", confirm: true });
+    expect(withSub.text).toMatch(/sub-deck\(s\): Verbs/);
+    expect(deletes).toHaveLength(0);
+  });
+
+  it("delete_deck deletes an empty deck", async () => {
+    decks.push({ id: "d9", name: "Empty" });
+    const { text } = await call("delete_deck", { deck_id: "d9", confirm: true });
+    expect(text).toContain('Permanently deleted deck "Empty"');
+    expect(deletes).toEqual(["/decks/d9"]);
   });
 
   it("update_deck renames, nests, and moves to top level", async () => {

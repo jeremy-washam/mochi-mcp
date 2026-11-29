@@ -125,6 +125,11 @@ export class Mochi {
     });
   }
 
+  /** Permanently deletes a deck. Mochi does not delete its cards or sub-decks, so callers check it is empty first. */
+  async deleteDeck(id: string): Promise<void> {
+    await this.request("DELETE", `/decks/${encodeURIComponent(id)}`);
+  }
+
   /** Yields pages of cards, from one deck or the whole account. */
   cardPages(deckId?: string, maxPages?: number): AsyncGenerator<MochiCard[]> {
     const query = deckId ? `?deck-id=${encodeURIComponent(deckId)}&limit=${CARD_PAGE_SIZE}` : `?limit=${CARD_PAGE_SIZE}`;

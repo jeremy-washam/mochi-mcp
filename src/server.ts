@@ -68,6 +68,36 @@ export function createServer(mochi: Mochi): McpServer {
   );
 
   server.registerTool(
+    "delete_deck",
+    {
+      description: text.DELETE_DECK,
+      inputSchema: z.object({
+        deck_id: z.string().min(1).describe("Id of the deck to delete"),
+        confirm: z.boolean().describe("Must be true, after the user has confirmed the deletion"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    safe(async ({ deck_id, confirm }) => {
+      if (confirm !== true) return text.DELETE_DECK_NEEDS_CONFIRM;
+      const decks = await mochi.listDecks();
+      const deck = decks.find((d) => d.id === deck_id);
+      if (!deck) return `No deck with id ${deck_id}.`;
+      const subDecks = decks.filter((d) => d["parent-id"] === deck_id);
+      let cardCount = 0;
+      for await (const docs of mochi.cardPages(deck_id, 1)) cardCount += docs.filter((c) => !c["trashed?"]).length;
+      if (subDecks.length || cardCount) {
+        const parts = [
+          cardCount && `${cardCount >= 100 ? "100+" : cardCount} card(s)`,
+          subDecks.length && `${subDecks.length} sub-deck(s): ${subDecks.map((d) => d.name).join(", ")}`,
+        ].filter(Boolean);
+        return `Not deleted: "${deck.name}" still has ${parts.join(" and ")}. Move or delete them first, or delete the deck in the Mochi app.`;
+      }
+      await mochi.deleteDeck(deck_id);
+      return `Permanently deleted deck "${deck.name}".`;
+    }),
+  );
+
+  server.registerTool(
     "update_deck",
     {
       description: text.UPDATE_DECK,

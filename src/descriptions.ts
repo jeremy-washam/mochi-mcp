@@ -10,6 +10,10 @@ export const CREATE_DECK = `Create a new Mochi deck, optionally nested under par
 
 export const UPDATE_DECK = `Rename a deck or move it: pass parent_id to nest it under another deck, or move_to_top_level: true to un-nest it. Only change decks when the user asks.`;
 
+export const DELETE_DECK = `Permanently delete an empty deck. This cannot be undone. Only works when the deck has no cards and no sub-decks; otherwise move or delete those first (with update_card, delete_card or update_deck). Always confirm with the user before deleting, then call with confirm: true.`;
+
+export const DELETE_DECK_NEEDS_CONFIRM = `Not deleted. Deletion is permanent: ask the user to confirm, then call delete_deck again with confirm: true.`;
+
 export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each card has a front (the prompt) and a back (the answer).
 
 **Deck.** Call list_decks first and prefer an existing deck. Create a new deck with create_deck only when nothing fits, and say so.

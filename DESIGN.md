@@ -14,6 +14,7 @@ Remote MCP server that lets Claude (claude.ai web + mobile) and Grok (grok.com +
 | `list_decks` | All decks (id, name, parent) |
 | `create_deck` | New deck: name, optional parent |
 | `update_deck` | Rename a deck or move it (nest or un-nest) |
+| `delete_deck` | Permanent delete of an empty deck (no cards, no sub-decks); requires `confirm: true` |
 | `create_cards` | One or more cards: front, back, deck. Server joins sides with `---`. |
 | `search_cards` | Text match, optionally within one deck (server pages through `GET /cards`, Mochi has no search endpoint) |
 | `get_card` | One card in full |
