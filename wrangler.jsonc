@@ -11,7 +11,7 @@
       //   npx wrangler kv namespace create OAUTH_KV
       // and paste the printed id here.
       "binding": "OAUTH_KV",
-      "id": "REPLACE_WITH_OAUTH_KV_NAMESPACE_ID"
+      "id": "dc7cb4f38ceb450ba559848e8f363fef"
     }
   ],
   "observability": { "enabled": true }
