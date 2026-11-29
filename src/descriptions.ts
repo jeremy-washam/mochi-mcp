@@ -47,7 +47,7 @@ export const GET_CARD = `Get one card in full: its deck, front and back.`;
 
 export const UPDATE_CARD = `Change a card's front, back or deck; only the fields you pass are changed. Find the card with search_cards first, ask the user if several cards match, and change only what the user asked for.`;
 
-export const DELETE_CARD = `Move a card to the trash. Find it with search_cards first and ask the user if several match. Always confirm with the user before deleting, then call with confirm: true.`;
+export const DELETE_CARD = `Permanently delete a card. This cannot be undone. Find it with search_cards first and ask the user if several match. Always show the user the card and get their confirmation before deleting, then call with confirm: true.`;
 
 // Returned by delete_card when confirm is not true.
-export const DELETE_NEEDS_CONFIRM = `Not deleted. Ask the user to confirm they want to delete this card, then call delete_card again with confirm: true.`;
+export const DELETE_NEEDS_CONFIRM = `Not deleted. Deletion is permanent: show the user the card, ask them to confirm, then call delete_card again with confirm: true.`;

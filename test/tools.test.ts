@@ -10,6 +10,7 @@ type Card = { id: string; content: string; "deck-id": string; "trashed?"?: strin
 let decks: { id: string; name: string; "parent-id"?: string; "trashed?"?: string }[];
 let cards: Card[];
 let posts: { path: string; body: any }[];
+let deletes: string[] = [];
 let failContent: string | undefined;
 
 async function fakeMochi(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -17,6 +18,10 @@ async function fakeMochi(input: RequestInfo | URL, init?: RequestInit): Promise<
   const path = url.pathname.replace("/api", "");
   const body = init?.body ? JSON.parse(String(init.body)) : undefined;
   if (init?.method === "POST") posts.push({ path, body });
+  if (init?.method === "DELETE") {
+    deletes.push(path);
+    return new Response(null, { status: 200 });
+  }
   const page = <T>(all: T[]) => {
     const start = Number(url.searchParams.get("bookmark") ?? 0);
     // Honour ?limit= like Mochi does; without it, use tiny pages to exercise paging.
@@ -80,6 +85,7 @@ beforeEach(() => {
     { id: "c5", content: "Perro caliente\n---\nhot dog", "deck-id": "d3" },
   ];
   posts = [];
+  deletes = [];
   failContent = undefined;
 });
 
@@ -192,13 +198,14 @@ describe("tools", () => {
     const { text } = await call("delete_card", { card_id: "c1", confirm: false });
     expect(text).toBe(DELETE_NEEDS_CONFIRM);
     expect(posts).toHaveLength(0);
+    expect(deletes).toHaveLength(0);
   });
 
-  it("delete_card soft-deletes with a trashed? timestamp", async () => {
-    const { text } = await call("delete_card", { card_id: "c1", confirm: true });
-    expect(text).toContain("trash");
-    expect(posts[0].path).toBe("/cards/c1");
-    expect(Object.keys(posts[0].body)).toEqual(["trashed?"]);
-    expect(new Date(posts[0].body["trashed?"]).toISOString()).toBe(posts[0].body["trashed?"]);
+  it("delete_card permanently deletes with DELETE when confirmed", async () => {
+    const { text, isError } = await call("delete_card", { card_id: "c1", confirm: true });
+    expect(isError).toBe(false);
+    expect(text).toContain("Permanently deleted");
+    expect(deletes).toEqual(["/cards/c1"]);
+    expect(posts).toHaveLength(0);
   });
 });

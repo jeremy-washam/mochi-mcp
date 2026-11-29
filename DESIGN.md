@@ -18,7 +18,7 @@ Remote MCP server that lets Claude (claude.ai web + mobile) and Grok (grok.com +
 | `search_cards` | Text match, optionally within one deck (server pages through `GET /cards`, Mochi has no search endpoint) |
 | `get_card` | One card in full |
 | `update_card` | Change text or deck |
-| `delete_card` | Soft delete (`trashed?`); requires `confirm: true` |
+| `delete_card` | Permanent delete (`DELETE /cards/:id`; the API rejects `trashed?`); requires `confirm: true` |
 
 Out of scope: duplicate checking, review/quiz, templates, attachments, deck settings, deck delete.
 

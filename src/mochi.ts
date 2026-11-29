@@ -61,7 +61,7 @@ export class Mochi {
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
-  private request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  private request<T>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<T> {
     return enqueue(async () => {
       for (let attempt = 1; ; attempt++) {
         const res = await this.fetchFn(BASE_URL + path, {
@@ -82,7 +82,8 @@ export class Mochi {
           const text = (await res.text()).slice(0, 300);
           throw new MochiError(res.status, `Mochi API ${method} ${path} failed (${res.status}): ${text}`);
         }
-        return (await res.json()) as T;
+        const raw = await res.text(); // DELETE may return an empty body
+        return (raw ? JSON.parse(raw) : undefined) as T;
       }
     });
   }
@@ -138,14 +139,18 @@ export class Mochi {
     return this.request("POST", "/cards/", { content, "deck-id": deckId });
   }
 
+  /** Permanently deletes a card and its attachments. The API cannot move cards to Mochi's trash. */
+  async deleteCard(id: string): Promise<void> {
+    await this.request("DELETE", `/cards/${encodeURIComponent(id)}`);
+  }
+
   updateCard(
     id: string,
-    fields: { content?: string; deckId?: string; trashed?: string },
+    fields: { content?: string; deckId?: string },
   ): Promise<MochiCard> {
     return this.request("POST", `/cards/${encodeURIComponent(id)}`, {
       ...(fields.content !== undefined && { content: fields.content }),
       ...(fields.deckId !== undefined && { "deck-id": fields.deckId }),
-      ...(fields.trashed !== undefined && { "trashed?": fields.trashed }),
     });
   }
 }

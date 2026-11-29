@@ -142,11 +142,11 @@ describe("Mochi client", () => {
     });
     await mochi.createDeck("Spanish", "p1");
     await mochi.createCard("d1", "Q\n---\nA");
-    await mochi.updateCard("c1", { deckId: "d2", trashed: "2026-01-01T00:00:00.000Z" });
+    await mochi.updateCard("c1", { deckId: "d2" });
     expect(bodies).toEqual([
       { name: "Spanish", "parent-id": "p1" },
       { content: "Q\n---\nA", "deck-id": "d1" },
-      { "deck-id": "d2", "trashed?": "2026-01-01T00:00:00.000Z" },
+      { "deck-id": "d2" },
     ]);
   });
 });

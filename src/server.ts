@@ -221,12 +221,12 @@ export function createServer(mochi: Mochi): McpServer {
         card_id: z.string().min(1).describe("Card id"),
         confirm: z.boolean().describe("Must be true, after the user has confirmed the deletion"),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     },
     safe(async ({ card_id, confirm }) => {
       if (confirm !== true) return text.DELETE_NEEDS_CONFIRM;
-      await mochi.updateCard(card_id, { trashed: new Date().toISOString() });
-      return `Moved card ${card_id} to the trash.`;
+      await mochi.deleteCard(card_id);
+      return `Permanently deleted card ${card_id}.`;
     }),
   );
 
