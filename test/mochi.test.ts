@@ -61,13 +61,29 @@ describe("Mochi client", () => {
     const mochi = new Mochi("k", {
       fetch: async () => {
         calls++;
-        return json({ bookmark: "same", docs: [{ id: String(calls), content: "x", "deck-id": "d" }] });
+        const docs = Array.from({ length: 100 }, (_, i) => ({ id: `${calls}-${i}`, content: "x", "deck-id": "d" }));
+        return json({ bookmark: "same", docs });
       },
     });
     const seen = [];
     for await (const docs of mochi.cardPages("d")) seen.push(...docs);
     expect(calls).toBe(2);
-    expect(seen).toHaveLength(2);
+    expect(seen).toHaveLength(200);
+  });
+
+  it("does not follow the bookmark after a short card page (Mochi 500s on it)", async () => {
+    let calls = 0;
+    const mochi = new Mochi("k", {
+      fetch: async () => {
+        calls++;
+        if (calls > 1) return json({ errors: ["Something went wrong."] }, 500);
+        return json({ bookmark: "b1", docs: [{ id: "c1", content: "x", "deck-id": "d" }] });
+      },
+    });
+    const seen = [];
+    for await (const docs of mochi.cardPages("d")) seen.push(...docs);
+    expect(calls).toBe(1);
+    expect(seen).toHaveLength(1);
   });
 
   it("retries 429 with backoff", async () => {

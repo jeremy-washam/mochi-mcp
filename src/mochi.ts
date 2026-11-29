@@ -4,6 +4,7 @@
 
 const BASE_URL = "https://app.mochi.cards/api";
 const MAX_ATTEMPTS = 4;
+const CARD_PAGE_SIZE = 100;
 
 export interface MochiDeck {
   id: string;
@@ -86,8 +87,12 @@ export class Mochi {
     });
   }
 
-  /** Pages through a bookmark-paginated list. Stops on an empty page or unchanged bookmark. */
-  private async *pages<T>(path: string, maxPages = Infinity): AsyncGenerator<T[]> {
+  /**
+   * Pages through a bookmark-paginated list. Stops on an empty page, an unchanged bookmark,
+   * or (when pageSize is known) a short page: Mochi returns a bookmark even on the last page,
+   * and following it for a deck-filtered card list can fail with a 500.
+   */
+  private async *pages<T>(path: string, maxPages = Infinity, pageSize?: number): AsyncGenerator<T[]> {
     let bookmark: string | undefined;
     for (let i = 0; i < maxPages; i++) {
       const sep = path.includes("?") ? "&" : "?";
@@ -95,6 +100,7 @@ export class Mochi {
       const page = await this.request<Page<T>>("GET", url);
       if (!page.docs?.length) return;
       yield page.docs;
+      if (pageSize && page.docs.length < pageSize) return;
       if (!page.bookmark || page.bookmark === bookmark) return;
       bookmark = page.bookmark;
     }
@@ -112,8 +118,8 @@ export class Mochi {
 
   /** Yields pages of cards, from one deck or the whole account. */
   cardPages(deckId?: string, maxPages?: number): AsyncGenerator<MochiCard[]> {
-    const query = deckId ? `?deck-id=${encodeURIComponent(deckId)}&limit=100` : "?limit=100";
-    return this.pages<MochiCard>(`/cards/${query}`, maxPages);
+    const query = deckId ? `?deck-id=${encodeURIComponent(deckId)}&limit=${CARD_PAGE_SIZE}` : `?limit=${CARD_PAGE_SIZE}`;
+    return this.pages<MochiCard>(`/cards/${query}`, maxPages, CARD_PAGE_SIZE);
   }
 
   getCard(id: string): Promise<MochiCard> {

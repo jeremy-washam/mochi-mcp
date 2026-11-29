@@ -19,7 +19,9 @@ async function fakeMochi(input: RequestInfo | URL, init?: RequestInit): Promise<
   if (init?.method === "POST") posts.push({ path, body });
   const page = <T>(all: T[]) => {
     const start = Number(url.searchParams.get("bookmark") ?? 0);
-    const docs = all.slice(start, start + 2); // tiny pages to exercise paging
+    // Honour ?limit= like Mochi does; without it, use tiny pages to exercise paging.
+    const size = Number(url.searchParams.get("limit") ?? 2);
+    const docs = all.slice(start, start + size);
     return Response.json({ bookmark: String(start + docs.length), docs });
   };
   if (path === "/decks/" && init?.method !== "POST") return page(decks);
