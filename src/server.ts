@@ -68,6 +68,28 @@ export function createServer(mochi: Mochi): McpServer {
   );
 
   server.registerTool(
+    "update_deck",
+    {
+      description: text.UPDATE_DECK,
+      inputSchema: z.object({
+        deck_id: z.string().min(1).describe("Id of the deck to change"),
+        name: z.string().min(1).optional().describe("New name; omit to keep it"),
+        parent_id: z.string().optional().describe("Nest the deck under this deck"),
+        move_to_top_level: z.boolean().optional().describe("true to make it a top-level deck"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    safe(async ({ deck_id, name, parent_id, move_to_top_level }) => {
+      if (parent_id && move_to_top_level) return "Pass either parent_id or move_to_top_level, not both.";
+      if (!name && !parent_id && !move_to_top_level) return "Nothing to change.";
+      const parentId = move_to_top_level ? null : parent_id;
+      const deck = await mochi.updateDeck(deck_id, { name, parentId });
+      const where = move_to_top_level ? " to the top level" : parent_id ? ` under ${parent_id}` : "";
+      return `Updated deck "${deck.name ?? name ?? deck_id}" (id: ${deck_id})${where}.`;
+    }),
+  );
+
+  server.registerTool(
     "create_cards",
     {
       description: text.CREATE_CARDS,

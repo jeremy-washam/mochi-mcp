@@ -8,6 +8,8 @@ export const LIST_DECKS = `List every deck in the user's Mochi account with its 
 
 export const CREATE_DECK = `Create a new Mochi deck, optionally nested under parent_id. Only do this when no existing deck from list_decks fits, and tell the user you created it.`;
 
+export const UPDATE_DECK = `Rename a deck or move it: pass parent_id to nest it under another deck, or move_to_top_level: true to un-nest it. Only change decks when the user asks.`;
+
 export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each card has a front (the prompt) and a back (the answer).
 
 **Deck.** Call list_decks first and prefer an existing deck. Create a new deck with create_deck only when nothing fits, and say so.

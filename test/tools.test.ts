@@ -40,6 +40,11 @@ async function fakeMochi(input: RequestInfo | URL, init?: RequestInit): Promise<
     cards.push(card);
     return Response.json(card);
   }
+  const deck = decks.find((d) => path === `/decks/${d.id}`);
+  if (deck && init?.method === "POST") {
+    Object.assign(deck, body);
+    return Response.json(deck);
+  }
   const card = cards.find((c) => path === `/cards/${c.id}`);
   if (!card) return new Response("not found", { status: 404 });
   if (init?.method === "POST") Object.assign(card, body);
@@ -83,7 +88,7 @@ describe("tools", () => {
     const res = await handler.fetch(rpcRequest("http://localhost/mcp", { jsonrpc: "2.0", id: 99, method: "tools/list" }));
     const tools = (await rpcResult(res)).result.tools;
     expect(tools.map((t: any) => t.name).sort()).toEqual(
-      ["create_cards", "create_deck", "delete_card", "get_card", "list_decks", "search_cards", "update_card"],
+      ["create_cards", "create_deck", "delete_card", "get_card", "list_decks", "search_cards", "update_card", "update_deck"],
     );
     const byName = Object.fromEntries(tools.map((t: any) => [t.name, t]));
     expect(byName.list_decks.annotations.readOnlyHint).toBe(true);
@@ -98,6 +103,15 @@ describe("tools", () => {
     expect(text).toContain("Spanish (id: d1)");
     expect(text).toContain("Verbs (id: d3, parent_id: d1)");
     expect(text).not.toContain("Old");
+  });
+
+  it("update_deck renames, nests, and moves to top level", async () => {
+    const id = decks[0].id;
+    await call("update_deck", { deck_id: id, name: "Renamed", parent_id: "p1" });
+    expect(posts.at(-1)).toEqual({ path: `/decks/${id}`, body: { name: "Renamed", "parent-id": "p1" } });
+    await call("update_deck", { deck_id: id, move_to_top_level: true });
+    expect(posts.at(-1)).toEqual({ path: `/decks/${id}`, body: { "parent-id": null } });
+    expect((await call("update_deck", { deck_id: id })).text).toMatch(/Nothing to change/);
   });
 
   it("create_deck passes the parent id", async () => {

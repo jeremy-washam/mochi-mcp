@@ -135,7 +135,7 @@ describe("authorization flow", () => {
       expect((await rpcResult(init)).result.serverInfo.name).toBe("mochi");
 
       const list = await worker.fetch(rpcRequest(`${ORIGIN}/mcp`, { jsonrpc: "2.0", id: 2, method: "tools/list" }, auth));
-      expect((await rpcResult(list)).result.tools).toHaveLength(7);
+      expect((await rpcResult(list)).result.tools).toHaveLength(8);
 
       const refreshed = await worker.fetch(
         new Request(`${ORIGIN}/token`, {

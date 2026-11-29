@@ -116,6 +116,14 @@ export class Mochi {
     return this.request("POST", "/decks/", { name, ...(parentId && { "parent-id": parentId }) });
   }
 
+  /** Renames or moves a deck. parentId null moves it to the top level. */
+  updateDeck(id: string, fields: { name?: string; parentId?: string | null }): Promise<MochiDeck> {
+    return this.request("POST", `/decks/${encodeURIComponent(id)}`, {
+      ...(fields.name !== undefined && { name: fields.name }),
+      ...(fields.parentId !== undefined && { "parent-id": fields.parentId }),
+    });
+  }
+
   /** Yields pages of cards, from one deck or the whole account. */
   cardPages(deckId?: string, maxPages?: number): AsyncGenerator<MochiCard[]> {
     const query = deckId ? `?deck-id=${encodeURIComponent(deckId)}&limit=${CARD_PAGE_SIZE}` : `?limit=${CARD_PAGE_SIZE}`;
