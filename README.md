@@ -1,6 +1,6 @@
 # Mochi MCP server
 
-A small, single-user [MCP](https://modelcontextprotocol.io) server on Cloudflare Workers. It lets Claude (claude.ai web and mobile) and Grok (grok.com and mobile) create, search, edit and delete cards and decks in your [Mochi](https://mochi.cards) account.
+A small, single-user [MCP](https://modelcontextprotocol.io) server on Cloudflare Workers. It lets Claude and other AI apps that support remote MCP connectors (with OAuth) create, search, edit and delete cards and decks in your [Mochi](https://mochi.cards) account.
 
 - Endpoint: `https://<worker>.workers.dev/mcp` (Streamable HTTP).
 - OAuth 2.1 in front of `/mcp`: dynamic client registration, PKCE S256, public clients, refresh tokens that last a year (and the year restarts on every refresh). The consent page asks for your password (`AUTH_PASSWORD`).
@@ -61,12 +61,13 @@ The OAuth resource URL is taken from the request's origin, so you don't have to 
 3. Click **Connect**. On the "Connect to Mochi" page, enter your `AUTH_PASSWORD` and click **Allow**.
 4. The connector then works on the Claude mobile apps too.
 
-## Connect to grok.com
+## Connect to other apps
 
-1. Allow pop-ups for grok.com in your browser, because the sign-in page opens in a pop-up.
-2. Settings → Connectors → add a custom connector with URL `https://<worker>.workers.dev/mcp`.
-3. Sign in on the "Connect to Mochi" page with your `AUTH_PASSWORD`.
-4. Check that the connector lists the nine tools. If it shows none, remove it and add it again.
+Any app that supports remote MCP servers with OAuth sign-in works the same way:
+
+1. Add a custom connector (often under Settings → Connectors) with URL `https://<worker>.workers.dev/mcp`.
+2. Sign in on the "Connect to Mochi" page with your `AUTH_PASSWORD`. If the page opens in a pop-up, allow pop-ups for that app's site.
+3. Check that the connector lists the nine tools. If it shows none, remove it and add it again.
 
 ## Auto-deploy (optional)
 
