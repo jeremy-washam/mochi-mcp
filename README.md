@@ -1,11 +1,13 @@
 # Mochi MCP server
 
-A small, single-user [MCP](https://modelcontextprotocol.io) server on Cloudflare Workers. It lets Claude (claude.ai web and mobile) and Grok (grok.com and mobile) create, search, edit and trash cards in your [Mochi](https://mochi.cards) account.
+A small, single-user [MCP](https://modelcontextprotocol.io) server on Cloudflare Workers. It lets Claude (claude.ai web and mobile) and Grok (grok.com and mobile) create, search, edit and delete cards and decks in your [Mochi](https://mochi.cards) account.
 
 - Endpoint: `https://<worker>.workers.dev/mcp` (Streamable HTTP).
 - OAuth 2.1 in front of `/mcp`: dynamic client registration, PKCE S256, public clients, refresh tokens that last a year (and the year restarts on every refresh). The consent page asks for your password (`AUTH_PASSWORD`).
 - Your Mochi API key is a Worker secret. It is never shown or sent to the AI client.
-- Tools: `list_decks`, `create_deck`, `create_cards`, `search_cards`, `get_card`, `update_card`, `delete_card` (moves the card to the trash).
+- Tools: `list_decks`, `create_deck`, `update_deck`, `delete_deck`, `create_cards`, `search_cards`, `get_card`, `update_card`, `delete_card`.
+- Deletes are permanent (Mochi's API can't move cards to Mochi's trash) and need `confirm: true`; `delete_deck` only deletes empty decks.
+- Math written as `\(..\)` / `\[..\]` is rewritten to the `$` / `$$` KaTeX form Mochi displays.
 - To change what the AI is told about each tool, edit `src/descriptions.ts`.
 
 See `DESIGN.md` for the design notes.
@@ -16,23 +18,26 @@ See `DESIGN.md` for the design notes.
 |---|---|
 | `src/index.ts` | Worker entry: OAuth provider wrapped around the MCP handler |
 | `src/auth.ts` | `/authorize` consent page (password check) |
-| `src/server.ts` | The seven MCP tools |
+| `src/server.ts` | The nine MCP tools |
 | `src/mochi.ts` | Mochi API client (one request at a time, retries 429) |
 | `src/math.ts` | Rewrites `\(..\)` / `\[..\]` math to `$` / `$$` |
 | `src/descriptions.ts` | Tool descriptions and server instructions |
 
 ## Setup (you do these steps yourself)
 
-Requires Node 20+ and a Cloudflare account. Get a Mochi API key from Mochi (Settings → Account, Pro plan).
+Requires Node 20+, a free Cloudflare account, and Mochi Pro (for an API key: Mochi → Account Settings → API Keys).
 
 ```sh
+git clone https://github.com/jeremy-washam/mochi-mcp.git
+cd mochi-mcp
 npm install
 
 # 1. Log in to Cloudflare
 npx wrangler login
 
 # 2. Create the KV namespace for OAuth state, then paste the printed id
-#    into wrangler.jsonc (replace REPLACE_WITH_OAUTH_KV_NAMESPACE_ID)
+#    into wrangler.jsonc as the OAUTH_KV "id" (replacing the one there,
+#    which belongs to another account)
 npx wrangler kv namespace create OAUTH_KV
 
 # 3. Set the secrets
@@ -42,6 +47,8 @@ npx wrangler secret put AUTH_PASSWORD    # a long password for the consent page
 # 4. Deploy
 npx wrangler deploy
 ```
+
+If you run `secret put` before the first deploy, wrangler asks whether to create the Worker: say yes.
 
 `wrangler deploy` prints the Worker URL, for example `https://mochi-mcp.<your-subdomain>.workers.dev`. Your MCP URL is that URL plus `/mcp`.
 
@@ -59,7 +66,13 @@ The OAuth resource URL is taken from the request's origin, so you don't have to 
 1. Allow pop-ups for grok.com in your browser, because the sign-in page opens in a pop-up.
 2. Settings → Connectors → add a custom connector with URL `https://<worker>.workers.dev/mcp`.
 3. Sign in on the "Connect to Mochi" page with your `AUTH_PASSWORD`.
-4. Check that the connector lists the seven tools. If it shows none, remove it and add it again.
+4. Check that the connector lists the nine tools. If it shows none, remove it and add it again.
+
+## Auto-deploy (optional)
+
+To deploy on every push instead of running `wrangler deploy`: Cloudflare dashboard → Workers & Pages → your worker → Settings → Builds → Connect your GitHub fork. Leave the build command empty (or `npx tsc --noEmit`) and keep `npx wrangler deploy` as the deploy command. The GitHub Action in `.github/workflows/test.yml` runs the typecheck and tests on each push.
+
+Apps cache the tool list: after adding a tool or changing a description, reconnect the connector to see it.
 
 ## Local development
 
