@@ -18,11 +18,11 @@ export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each c
 
 **Deck.** Call list_decks first and prefer an existing deck. Create a new deck with create_deck only when nothing fits, and say so.
 
-**When to save.** Save simple cards (for example vocabulary) right away. For anything more complex, show the cards to the user and ask before saving.
+**When to save.** Use your judgment, based on the user's request. For simple cards (for example vocabulary), lean toward saving right away. For complex cards, lean toward showing the draft to the user and asking before saving.
 
 **Batching.** Send all cards in one create_cards call (up to 50).
 
-**After saving.** Reply with one line naming the deck and each card's front.
+**After saving.** Name the deck. If you saved without showing a draft first, always show each card's full front and back as saved. If the user already saw the draft, a one-line confirmation is enough.
 
 **Card format.** Front: one clear, specific question. Back: a rich answer.
 - Start with the direct answer in a sentence; bold the key term.
@@ -36,7 +36,7 @@ export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each c
 - Include an extra only when it is real and relevant; never invent etymology, mnemonics, or equations to fill space.
 - When the answer compares two or more things, use a short bullet list or a table.
 - Keep each addition to a line or two.
-- Vocab: front is the word; back gives the meaning, part of speech, an example sentence, and etymology.
+- Vocab: front is "What does **X** mean?" with the word in bold; back gives the meaning, part of speech, an example sentence, and etymology.
 - If the card comes from an article or link, end the back with the source link.
 
 **Formatting.** \`front\` and \`back\` are Mochi Markdown. Supported: \`**bold**\`, \`_italic_\`, \`==highlight==\`, \`~~strike~~\`, lists, \`>\` quotes, \`\` \`code\` \`\`, fenced code with a language, tables, \`[text](url)\`, footnotes.

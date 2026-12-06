@@ -40,9 +40,10 @@ Out of scope: duplicate checking, review/quiz, templates, attachments, deck sett
 
 - **Card format:** rich back sides — direct answer first, then equations (KaTeX), examples, etymology, mnemonics, related info. No rules that shrink cards (Matuschak-style guidance rejected). Final text lives in `src/descriptions.ts`.
 - **Formatting:** see draft below.
-- **Auto-save vs. confirm:** save simple cards (e.g. vocab) immediately; show anything more complex to the user and ask before saving.
+- **Auto-save vs. confirm:** model's judgment from the prompt; lean toward saving simple cards (e.g. vocab) immediately and toward showing complex ones first.
+- **Vocab fronts:** "What does **X** mean?" with the word in bold.
 - **Deck choice:** call `list_decks` first, prefer an existing deck, create a new one only when nothing fits and say so.
-- **After saving:** one line naming the deck and each card's front.
+- **After saving:** name the deck; if saved without a draft, show each card's full front and back; if the draft was already shown, one line.
 - **Batching:** send multiple cards in one `create_cards` call.
 - **Tags:** none. Tools take no tags input.
 - **Reverse review:** never set `review-reverse?`; vocab and all other cards are front-to-back only. Not exposed as a tool input.
