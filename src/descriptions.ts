@@ -1,6 +1,7 @@
 // All model-facing text lives here so it can be edited in one place.
 
 export const SERVER_INSTRUCTIONS = `Save and edit flashcards in the user's Mochi account.
+IMPORTANT: Before drafting any card, read the create_cards description: it holds the card format rules.
 To create cards: call list_decks, pick the best existing deck (create one with create_deck only if nothing fits), then call create_cards once with all cards.
 To change or delete a card: find it with search_cards first, then call update_card or delete_card.`;
 
