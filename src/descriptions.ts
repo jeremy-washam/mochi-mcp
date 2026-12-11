@@ -19,7 +19,7 @@ export const CREATE_CARDS = `Save one or more flashcards to a Mochi deck. Each c
 
 **Deck.** Call list_decks first and prefer an existing deck. Create a new deck with create_deck only when nothing fits, and say so.
 
-**When to save.** Use your judgment, based on the user's request. For simple cards (for example vocabulary), lean toward saving right away. For complex cards, lean toward showing the draft to the user and asking before saving.
+**When to save.** Save right away when it's clear which cards to make and each is a simple term or fact: for example, the vocabulary words just discussed, even if the user only says "Mochi". Otherwise, show the draft and ask before saving. This includes when you would have to choose how many cards to make or which parts of a longer explanation to cover, and any complex cards. Once the user approves a draft, save it without asking again.
 
 **Batching.** Send all cards in one create_cards call (up to 50).
 

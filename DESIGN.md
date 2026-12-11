@@ -40,7 +40,7 @@ Out of scope: duplicate checking, review/quiz, templates, attachments, deck sett
 
 - **Card format:** rich back sides — direct answer first, then equations (KaTeX), examples, etymology, mnemonics, related info. No rules that shrink cards (Matuschak-style guidance rejected). Final text lives in `src/descriptions.ts`.
 - **Formatting:** see draft below.
-- **Auto-save vs. confirm:** model's judgment from the prompt; lean toward saving simple cards (e.g. vocab) immediately and toward showing complex ones first.
+- **Auto-save vs. confirm:** save immediately when the set of cards is clear from context and each is a simple term (e.g. vocab, even from a bare "Mochi"); draft first when the model would have to choose the number or scope of cards, or the cards are complex.
 - **Vocab fronts:** "What does **X** mean?" with the word in bold.
 - **Deck choice:** call `list_decks` first, prefer an existing deck, create a new one only when nothing fits and say so.
 - **After saving:** name the deck; if saved without a draft, show each card's full front and back; if the draft was already shown, one line.
